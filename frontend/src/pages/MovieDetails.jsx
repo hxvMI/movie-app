@@ -26,7 +26,7 @@ function MovieDetails() {
     useEffect(() => {
         let requestIsCurrent = true;
 
-        //The current flag prevents an older request from replacing a newer movie after navigation.
+        // The current flag prevents an older request from replacing a newer movie after navigation.
         async function loadMovieDetails() {
             setLoading(true);
             setError(null);
@@ -62,7 +62,7 @@ function MovieDetails() {
     }
 
     const favorite = isFavorite(movieDetails.id);
-    //Optional chaining provides safe fallbacks when TMDB has no trailer, cast, or recommendations.
+    // Optional chaining provides safe fallbacks when TMDB has no trailer, cast, or recommendations.
     const videos = movieDetails.videos?.results ?? [];
     const trailer = videos.find((video) => video.site === "YouTube" && video.type === "Trailer" && video.official)
         ?? videos.find((video) => video.site === "YouTube" && video.type === "Trailer");

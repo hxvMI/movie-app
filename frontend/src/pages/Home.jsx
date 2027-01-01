@@ -14,7 +14,7 @@ Program Flow — Home
 */
 
 function MovieRow({ title, eyebrow, movies, link }) {
-    //MovieRow keeps all landing collections visually and structurally consistent.
+    // MovieRow keeps all landing collections visually and structurally consistent.
     return (
         <section className="landing-row-section">
             <div className="landing-row-heading">
@@ -37,7 +37,7 @@ function Home() {
 
     useEffect(() => {
         let isCurrent = true;
-        //Load all three landing-page collections together so the sections appear at the same time.
+        // Load all three landing-page collections together so the sections appear at the same time.
         async function loadHomeCollections() {
             try {
                 const [trending, popular, upcoming] = await Promise.all([
@@ -62,7 +62,7 @@ function Home() {
     function handleSubmit(event) {
         event.preventDefault();
         const search = query.trim();
-        //Search belongs to Discover; encoding keeps spaces and punctuation safe in the URL.
+        // Search belongs to Discover; encoding keeps spaces and punctuation safe in the URL.
         if (search) navigate(`/discover?query=${encodeURIComponent(search)}&page=1`);
     }
 
