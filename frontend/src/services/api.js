@@ -1,24 +1,25 @@
+// TMDB request helpers and normalized responses shared by the movie pages.
+
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 const BASE_URL = "https://api.themoviedb.org/3";
 
+// Centralize authentication, query serialization, and HTTP error handling.
 const request = async (path, params = {}) => {
-    if (!API_KEY) {
-        throw new Error("TMDB API key is missing. Add VITE_TMDB_API_KEY to your .env file.");
-    }
+  if (!API_KEY) {
+    throw new Error("TMDB API key is missing. Add VITE_TMDB_API_KEY to your .env file.");
+  }
 
-    const query = new URLSearchParams({ api_key: API_KEY, ...params });
-    const response = await fetch(`${BASE_URL}${path}?${query}`);
+  const query = new URLSearchParams({ api_key: API_KEY, ...params });
+  const response = await fetch(`${BASE_URL}${path}?${query}`);
 
-    if (!response.ok) {
-        throw new Error(`TMDB request failed: ${response.status}`);
-    }
+  if (!response.ok) {
+    throw new Error(`TMDB request failed: ${response.status}`);
+  }
 
-    return response.json();
+  return response.json();
 };
 
-
-//async() is used whenever we need to wait on a response from something before we can perform an action
-//await() is used whenever we do an async() operation that also needs to be waited for
+// Collection endpoints return movie arrays with consistent pagination metadata.
 export const getPopularMovies = async (page = 1) => {
   const data = await request("/movie/popular", { page });
   return {
@@ -69,15 +70,11 @@ export const searchMovies = async (query, page = 1) => {
   };
 };
 
+// Retrieve the movie, trailers, cast, and recommendations in one request.
 export const getMovieDetails = async (movieId) => {
   return request(`/movie/${movieId}`, {
     append_to_response: "videos,credits,recommendations",
   });
-// appending to the response combines these endpoints ontop of the basic ones we already get from the default
-// Videos: /movie/{movieId}/videos
-// Cast: /movie/{movieId}/credits
-// Recommendations: /movie/{movieId}/recommendations
-
 };
 
 export const getMovieGenres = async () => {
@@ -87,7 +84,6 @@ export const getMovieGenres = async () => {
   return data.genres;
 };
 
-
 export const discoverMovies = async ({
   genreIds = [],
   releaseYear = "",
@@ -95,38 +91,27 @@ export const discoverMovies = async ({
   sortBy = "popularity.desc",
   page = 1,
 }) => {
-    const params = {
+  const params = {
     language: "en-US",
     include_adult: false,
     page,
     sort_by: sortBy,
   };
-  
-  //If genreArray length greater than 0 join them on genres with a |
-  if(genreIds.length > 0) {
-    // Pipe means Action OR Comedy, which is generally expected
-    // when selecting multiple checkbox options.
 
-    // genreIds is an array containing the IDs of the selected genres:
-    // TMDB expects multiple genre IDs to be sent as one string. 
-    // The array’s .join("|") method combines the values, placing | between them:
-    // input [28, 35, 878] result "28|35|878"
-    // para.with_genres adds the new property to params since it isn't there initally
+  // TMDB treats pipe-separated genre IDs as an OR filter.
+  if (genreIds.length > 0) {
     params.with_genres = genreIds.join("|");
   }
 
   if (releaseYear) params.primary_release_year = releaseYear;
 
-  if(Number(minimumRating) > 0) params["vote_average.gte"] = minimumRating;
+  if (Number(minimumRating) > 0) params["vote_average.gte"] = minimumRating;
 
   // Prevent a movie with one perfect vote from dominating
   // rating-based sorting.
-  if(sortBy === "vote_average.desc") params["vote_count.gte"] = 200;
-  
+  if (sortBy === "vote_average.desc") params["vote_count.gte"] = 200;
 
-  //Now we request the data and toss in the param's we defined at the top
-  //NOTE: request() auto passes objects into URLSearchParams, producing a request similar to 
-  ///discover/movie?with_genres=28%7C35%7C878 so we don't have to do it ourselves manually
+  // The request helper serializes filters into the query string.
   const data = await request("/discover/movie", params);
   return {
     movies: data.results,
@@ -134,7 +119,7 @@ export const discoverMovies = async ({
     totalPages: data.total_pages,
     totalResults: data.total_results,
   };
-  
+
 };
 
 export const getTrendingMovies = async () => {
